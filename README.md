@@ -1,7 +1,6 @@
-# Tauri + Vanilla TS
+# spool
 
-This template should help get you started developing with Tauri in vanilla HTML, CSS and Typescript.
+A small Tauri desktop app for writing and compiling branching game dialogue.
 
-## Recommended IDE Setup
+Spool aims to turn readable `.spool` dialogue into compact conversation data and separate text, reducing the amount of data a game needs to store for dialogue.
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
