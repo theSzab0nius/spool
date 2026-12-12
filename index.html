@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>spool</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <header class="toolbar">
+      <span class="app-name">spool</span>
+      <button class="build-button" type="button">Build</button>
+      <span class="status">Ready</span>
+    </header>
+    <textarea
+      id="editor"
+      aria-label="Halvard editor"
+      spellcheck="false"
+      placeholder="Start writing..."
+    ></textarea>
+    <footer class="output" aria-live="polite">Ready.</footer>
+  </body>
+</html>
