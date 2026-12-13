@@ -1,0 +1,21 @@
+conv halvard_welcome
+  HALVARD: You'll be the grandson, then.
+  HALVARD: You've got his look about you.
+  HALVARD: Stubborn chin.
+  choice
+    > "Has it always been this quiet?"
+      HALVARD: Quiet comes and goes here.
+      HALVARD: You get used to reading it.
+    > "I should get settled in."
+      HALVARD: Go on, then.
+  HALVARD: Shed's probably still standing.
+  HALVARD: Mostly.
+  choice
+    > "Thanks, Halvard."
+      HALVARD: Aye.
+    > "Mostly?"
+      HALVARD: Don't lean on the east wall.
+      HALVARD: Off you go.
+      exit: set met_halvard, give rod_bamboo
+  HALVARD: Welcome home.
+  end: +halvard
