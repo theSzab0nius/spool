@@ -1,13 +1,19 @@
+# ── Act 1: arrival ──────────────────────────
 conv halvard_welcome
   HALVARD: You'll be the grandson, then.
   HALVARD: You've got his look about you.
+  > "So I've been told."
   HALVARD: Stubborn chin.
+
   choice
     > "Has it always been this quiet?"
       HALVARD: Quiet comes and goes here.
+      > "Is it, though?"
       HALVARD: You get used to reading it.
+      then: +halvard
     > "I should get settled in."
       HALVARD: Go on, then.
+
   HALVARD: Shed's probably still standing.
   HALVARD: Mostly.
   choice
@@ -18,4 +24,31 @@ conv halvard_welcome
       HALVARD: Off you go.
       exit: set met_halvard, give rod_bamboo
   HALVARD: Welcome home.
-  end: +halvard
+  end: set met_halvard, +halvard
+
+
+# ── The card box in the shed ────────────────
+conv tackle_challenge
+  # Halvard spots Grandfather's old Tackle deck
+  HALVARD: That box. Your grandfather's.
+  HALVARD: We played Tackle every Sunday for thirty years.
+  OLD_FISHER_2: He never let Halvard win once.
+  HALVARD: Lies.
+  choice
+    > "Teach me to play."
+      HALVARD: Sit down, then.
+      HALVARD: First rule: never trust a pike.
+      then: set tackle_learned, give tackle_deck, +halvard
+    > "Maybe another time."
+      HALVARD: Suit yourself.
+      exit
+  choice
+    > "Did he ever talk about the wreck?"
+      HALVARD: ...
+      HALVARD: Every Sunday. Between hands.
+      then: set heard_about_morrow
+    > "Same time next week?"
+      HALVARD: Aye. Bring biscuits.
+      then: -halvard
+  HALVARD: Right. Deal.
+  end:
