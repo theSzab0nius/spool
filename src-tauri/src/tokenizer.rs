@@ -1,6 +1,6 @@
 
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum TokenKind {
     Header {name: String},
     SpeakerLine {speaker_name: String, text: String},
@@ -13,7 +13,7 @@ pub enum TokenKind {
     Comment {value: String},
     Unknown {raw: String}
 }
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct Token {
     pub line_number     : usize,
     pub indent          : usize,
@@ -93,7 +93,153 @@ pub fn tokenize_line(line: &str, line_number: usize) -> Token {
 
 #[cfg(test)]
 mod tests {
-    use super::{tokenize_line, TokenKind};
+    use super::*;
+    use crate::tokenizer::TokenKind;
+
+    #[test]
+    fn blank_line() {
+        let token = tokenize_line("   ", 1);
+        assert_eq!(token.kind, TokenKind::Blank);
+    }
+    #[test]
+    fn blank_line_empty() {
+        let token = tokenize_line("", 1);
+        assert_eq!(token.kind, TokenKind::Blank);
+    }
+    #[test]
+    fn choice_line() {
+        assert_eq!(tokenize_line("choice", 1).kind, TokenKind::Choice);
+    }
+
+    #[test]
+    fn header_line() {
+        assert_eq!(
+            tokenize_line("conv halvard_welcome", 1).kind,
+            TokenKind::Header { name: "halvard_welcome".into() }
+        );
+    }
+
+    #[test]
+    fn speaker_line() {
+        assert_eq!(
+            tokenize_line("HALVARD: Hello!", 1).kind,
+            TokenKind::SpeakerLine { speaker_name: "HALVARD".into(), text: "Hello!".into() }
+        );
+    }
+
+    #[test]
+    fn reply_line() {
+        assert_eq!(
+            tokenize_line("> \"Hello!\"", 1).kind,
+            TokenKind::Reply { label: "Hello!".into() }
+        );
+    }
+
+    #[test]
+    fn bare_exit() {
+        assert_eq!(tokenize_line("exit", 1).kind, TokenKind::Exit { effects: String::new() });
+    }
+
+    #[test]
+    fn exit_with_effects() {
+        assert_eq!(
+            tokenize_line("exit: unlock door", 1).kind,
+            TokenKind::Exit { effects: "unlock door".into() }
+        );
+    }
+
+    #[test]
+    fn then_line() {
+        assert_eq!(
+            tokenize_line("then: next_scene", 1).kind,
+            TokenKind::Then { effects: "next_scene".into() }
+        );
+    }
+
+    #[test]
+    fn end_line() {
+        assert_eq!(
+            tokenize_line("end: set flag", 1).kind,
+            TokenKind::End { effects: "set flag".into() }
+        );
+    }
+
+    #[test]
+    fn comment_line() {
+        assert_eq!(
+            tokenize_line("# a comment", 1).kind,
+            TokenKind::Comment { value: "a comment".into() }
+        );
+    }
+
+    #[test]
+    fn lowercase_speaker_is_unknown() {
+        assert!(matches!(tokenize_line("halvard: hello", 1).kind, TokenKind::Unknown { .. }));
+    }
+
+    #[test]
+    fn speaker_text_keeps_extra_colons() {
+        assert_eq!(
+            tokenize_line("HALVARD: Note: locked", 1).kind,
+            TokenKind::SpeakerLine { speaker_name: "HALVARD".into(), text: "Note: locked".into() }
+        );
+    }
+
+    #[test]
+    fn underscore_speaker_allowed() {
+        assert_eq!(
+            tokenize_line("HALVARD_GUARD: hello", 1).kind,
+            TokenKind::SpeakerLine { speaker_name: "HALVARD_GUARD".into(), text: "hello".into() }
+        );
+    }
+
+    #[test]
+    fn digit_first_speaker_is_unknown() {
+        assert!(matches!(tokenize_line("1HALVARD: hello", 1).kind, TokenKind::Unknown { .. }));
+    }
+
+    #[test]
+    fn empty_speaker_is_unknown() {
+        assert!(matches!(tokenize_line(": nobody", 1).kind, TokenKind::Unknown { .. }));
+    }
+
+    #[test]
+    fn reply_without_quotes_is_unknown() {
+        assert!(matches!(tokenize_line("> hello", 1).kind, TokenKind::Unknown { .. }));
+    }
+
+    #[test]
+    fn reply_unclosed_quote_is_unknown() {
+        assert!(matches!(tokenize_line("> \"hello", 1).kind, TokenKind::Unknown { .. }));
+    }
+
+    #[test]
+    fn choice_with_extra_words_is_unknown() {
+        assert!(matches!(tokenize_line("choice extra", 1).kind, TokenKind::Unknown { .. }));
+    }
+
+    #[test]
+    fn convince_is_not_a_header() {
+        assert!(matches!(tokenize_line("convince halvard", 1).kind, TokenKind::Unknown { .. }));
+    }
+
+    #[test]
+    fn comment_with_colon_is_comment() {
+        assert_eq!(
+            tokenize_line("# note: locked", 1).kind,
+            TokenKind::Comment { value: "note: locked".into() }
+        );
+    }
+
+    #[test]
+    fn indent_is_counted() {
+        assert_eq!(tokenize_line("    choice", 1).indent, 4);
+    }
+
+    #[test]
+    fn line_number_is_kept() {
+        assert_eq!(tokenize_line("choice", 42).line_number, 42);
+    }
 
     #[test]
     fn speaker_name_must_start_with_an_uppercase_letter() {
